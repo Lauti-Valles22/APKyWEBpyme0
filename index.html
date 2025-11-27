@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taquillo's">
+<meta name="theme-color" content="#111314">
+<title>Taquillo's Pedidos</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --accent:#f6c200;
+    --accent-dark:#d19d00;
+    --text:#e8e8e8;
+    --muted:#aab2b6;
+    --bg:#0b0c0d;
+    --card:#1a1c1e;
+}
+
+html{
+    font-size:16px;
+    -webkit-text-size-adjust:100%;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* HEADER */
+.header{
+    background:rgba(17,19,20,0.98);
+    backdrop-filter:blur(10px);
+    padding:12px 16px;
+    position:sticky;
+    top:0;
+    z-index:100;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.header-content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    max-width:1200px;
+    margin:0 auto;
+}
+
+.logo{
+    font-size:1.4rem;
+    font-weight:800;
+    color:var(--accent);
+    letter-spacing:0.5px;
+}
+
+.cart-btn{
+    background:var(--accent);
+    color:#000;
+    border:none;
+    padding:8px 16px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:0.9rem;
+    white-space:nowrap;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.cart-btn:active{
+    transform:scale(0.95);
+    background:var(--accent-dark);
+}
+
+/* CONTAINER */
+.container{
+    max-width:1200px;
+    margin:0 auto;
+    padding:20px 16px 80px;
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:30px 20px;
+    margin-bottom:30px;
+    background:linear-gradient(135deg,rgba(246,194,0,0.08),rgba(246,194,0,0.02));
+    border-radius:16px;
+    border:1px solid rgba(246,194,0,0.15);
+}
+
+.hero h1{
+    font-size:2rem;
+    color:var(--accent);
+    margin:0 0 12px;
+    font-weight:800;
+}
+
+.hero p{
+    color:var(--muted);
+    font-size:0.95rem;
+    line-height:1.5;
+    max-width:500px;
+    margin:0 auto;
+}
+
+/* PRODUCTS GRID */
+.products{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+}
+
+.product{
+    background:var(--card);
+    border:2px solid rgba(255,255,255,0.06);
+    border-radius:12px;
+    padding:16px;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.product:active{
+    transform:scale(0.98);
+    border-color:var(--accent);
+    background:rgba(246,194,0,0.05);
+}
+
+.product-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:8px;
+}
+
+.product-title{
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--accent);
+    margin:0;
+}
+
+.product-price{
+    font-size:1.3rem;
+    font-weight:800;
+    color:var(--accent);
+    white-space:nowrap;
+    margin-left:12px;
+}
+
+.product-desc{
+    color:var(--muted);
+    font-size:0.9rem;
+    line-height:1.4;
+    margin:0 0 12px;
+}
+
+.product-footer{
+    display:flex;
+    justify-content:flex-end;
+}
+
+.btn-add{
+    background:var(--accent);
+    color:#000;
+    border:none;
+    padding:8px 20px;
+    border-radius:6px;
+    font-weight:700;
+    font-size:0.9rem;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.btn-add:active{
+    transform:scale(0.95);
+    background:var(--accent-dark);
+}
+
+.btn-add.added{
+    background:#4ade80;
+}
+
+/* CART MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.9);
+    z-index:1000;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:0;
+}
+
+.modal.hidden{
+    display:none;
+}
+
+.modal-content{
+    background:var(--card);
+    width:100%;
+    max-width:600px;
+    max-height:85vh;
+    border-radius:20px 20px 0 0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+
+.modal-header{
+    padding:20px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.modal-title{
+    font-size:1.4rem;
+    color:var(--accent);
+    font-weight:700;
+    margin:0;
+}
+
+.btn-close{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:1.8rem;
+    width:40px;
+    height:40px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.btn-close:active{
+    color:var(--text);
+}
+
+.modal-body{
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:0;
+}
+
+.cart-items{
+    list-style:none;
+    padding:0;
+    margin:0;
+}
+
+.cart-item{
+    padding:16px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+
+.cart-item-info{
+    flex:1;
+    min-width:0;
+}
+
+.cart-item-name{
+    font-weight:700;
+    color:var(--text);
+    font-size:1rem;
+    margin-bottom:4px;
+}
+
+.cart-item-qty{
+    color:var(--accent);
+    font-size:0.9rem;
+    font-weight:600;
+}
+
+.cart-item-controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.cart-item-price{
+    font-weight:700;
+    color:var(--accent);
+    font-size:1.1rem;
+    min-width:70px;
+    text-align:right;
+}
+
+.btn-qty{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--text);
+    width:32px;
+    height:32px;
+    border-radius:6px;
+    font-size:1.1rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.btn-qty:active{
+    background:rgba(255,255,255,0.12);
+    border-color:var(--accent);
+}
+
+.empty-cart{
+    padding:40px 20px;
+    text-align:center;
+    color:var(--muted);
+}
+
+.modal-footer{
+    padding:20px;
+    border-top:2px solid rgba(255,255,255,0.08);
+    background:rgba(0,0,0,0.3);
+}
+
+.total-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+}
+
+.total-label{
+    font-size:1.2rem;
+    color:var(--text);
+}
+
+.total-amount{
+    font-size:1.6rem;
+    font-weight:800;
+    color:var(--accent);
+}
+
+.footer-actions{
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    flex:1;
+    padding:14px;
+    border-radius:10px;
+    border:none;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.btn-primary{
+    background:var(--accent);
+    color:#000;
+}
+
+.btn-primary:active{
+    background:var(--accent-dark);
+    transform:scale(0.98);
+}
+
+.btn-secondary{
+    background:transparent;
+    border:2px solid rgba(255,255,255,0.15);
+    color:var(--muted);
+}
+
+.btn-secondary:active{
+    border-color:var(--accent);
+    color:var(--accent);
+    transform:scale(0.98);
+}
+
+/* RESPONSIVE */
+@media (min-width:600px){
+    .products{
+        grid-template-columns:repeat(2,1fr);
+        gap:20px;
+    }
+    
+    .modal{
+        align-items:center;
+    }
+    
+    .modal-content{
+        border-radius:20px;
+        max-height:90vh;
+    }
+}
+
+@media (min-width:900px){
+    .products{
+        grid-template-columns:repeat(3,1fr);
+    }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <div class="logo">TAQUILLO'S</div>
+        <button class="cart-btn" id="openCart">
+            🛒 Pedido (<span id="cartCount">0</span>)
+        </button>
+    </div>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <h1>MENÚ</h1>
+        <p>Elegí tus platos favoritos y enviá tu pedido directo por WhatsApp</p>
+    </section>
+
+    <section class="products" id="productsList"></section>
+</main>
+
+<aside class="modal hidden" id="cartModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Tu Pedido</h2>
+            <button class="btn-close" id="closeCart">×</button>
+        </div>
+        <div class="modal-body">
+            <ul class="cart-items" id="cartItems"></ul>
+        </div>
+        <div class="modal-footer">
+            <div class="total-row">
+                <span class="total-label">Total:</span>
+                <span class="total-amount" id="totalAmount">$0</span>
+            </div>
+            <div class="footer-actions">
+                <button class="btn btn-secondary" id="clearCart">Vaciar</button>
+                <button class="btn btn-primary" id="sendOrder">Enviar pedido</button>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<script>
+const PRODUCTS = [
+    {id:1, name:'Porteño', desc:'Bondiola tierna marinada con salsa criolla y chimichurri', price:1250},
+    {id:2, name:'Chacarero', desc:'Cerdo desmenuzado cocido a fuego lento con especias', price:1200},
+    {id:3, name:'Parrillero', desc:'Clásico asado argentino en tiras con vegetales grillados', price:1350},
+    {id:4, name:'Gaucho', desc:'Vacío jugoso a la parrilla con guarnición de papas', price:1300},
+    {id:5, name:'Costero', desc:'Mezcla de mariscos y pescado fresco con salsa especial', price:1400},
+    {id:6, name:'Picante', desc:'Guiso criollo con carne y especias picantes', price:1100},
+    {id:7, name:'Vegetariano', desc:'Mix de vegetales asados con queso y chimichurri', price:1050},
+    {id:8, name:'Pollo Crispy', desc:'Suprema de pollo crocante con salsa especial', price:1150}
+];
+
+const WHATSAPP = '5493547637740';
+
+let cart = [];
+
+const els = {
+    productsList: document.getElementById('productsList'),
+    cartModal: document.getElementById('cartModal'),
+    cartItems: document.getElementById('cartItems'),
+    cartCount: document.getElementById('cartCount'),
+    totalAmount: document.getElementById('totalAmount'),
+    openCart: document.getElementById('openCart'),
+    closeCart: document.getElementById('closeCart'),
+    clearCart: document.getElementById('clearCart'),
+    sendOrder: document.getElementById('sendOrder')
+};
+
+function renderProducts(){
+    els.productsList.innerHTML = PRODUCTS.map(p => `
+        <article class="product" onclick="addToCart(${p.id})">
+            <div class="product-header">
+                <h3 class="product-title">${p.name}</h3>
+                <div class="product-price">$${p.price}</div>
+            </div>
+            <p class="product-desc">${p.desc}</p>
+            <div class="product-footer">
+                <button class="btn-add" onclick="event.stopPropagation();addToCart(${p.id})" id="btn-${p.id}">
+                    Agregar
+                </button>
+            </div>
+        </article>
+    `).join('');
+}
+
+function addToCart(id){
+    const product = PRODUCTS.find(p => p.id === id);
+    if(!product) return;
+    
+    const existing = cart.find(item => item.id === id);
+    if(existing){
+        existing.qty++;
+    } else {
+        cart.push({...product, qty:1});
+    }
+    
+    updateUI();
+    
+    const btn = document.getElementById(`btn-${id}`);
+    if(btn){
+        btn.textContent = '✓ Agregado';
+        btn.classList.add('added');
+        setTimeout(() => {
+            btn.textContent = 'Agregar';
+            btn.classList.remove('added');
+        }, 800);
+    }
+}
+
+function updateUI(){
+    const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    
+    els.cartCount.textContent = totalItems;
+    els.totalAmount.textContent = `$${total}`;
+}
+
+function renderCart(){
+    if(cart.length === 0){
+        els.cartItems.innerHTML = '<li class="empty-cart">El carrito está vacío</li>';
+        return;
+    }
+    
+    els.cartItems.innerHTML = cart.map(item => `
+        <li class="cart-item">
+            <div class="cart-item-info">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-qty">Cantidad: ${item.qty}</div>
+            </div>
+            <div class="cart-item-controls">
+                <div class="cart-item-price">$${item.price * item.qty}</div>
+                <button class="btn-qty" onclick="changeQty(${item.id}, -1)">−</button>
+                <button class="btn-qty" onclick="changeQty(${item.id}, 1)">+</button>
+                <button class="btn-qty" onclick="removeItem(${item.id})">×</button>
+            </div>
+        </li>
+    `).join('');
+    
+    updateUI();
+}
+
+function changeQty(id, delta){
+    const item = cart.find(i => i.id === id);
+    if(!item) return;
+    
+    item.qty += delta;
+    if(item.qty <= 0){
+        cart = cart.filter(i => i.id !== id);
+    }
+    
+    renderCart();
+}
+
+function removeItem(id){
+    cart = cart.filter(i => i.id !== id);
+    renderCart();
+}
+
+function openCart(){
+    renderCart();
+    els.cartModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCart(){
+    els.cartModal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function clearCart(){
+    if(confirm('¿Vaciar el carrito?')){
+        cart = [];
+        renderCart();
+    }
+}
+
+function sendOrder(){
+    if(cart.length === 0){
+        alert('El carrito está vacío');
+        return;
+    }
+    
+    let msg = '🍽️ *Pedido Taquillo\'s*%0A%0A';
+    cart.forEach(item => {
+        msg += `• ${item.name} x${item.qty} = $${item.price * item.qty}%0A`;
+    });
+    
+    const total = cart.reduce((s,i) => s + (i.price * i.qty), 0);
+    msg += `%0A💰 *Total: $${total}*%0A%0A📍 Mesa: _____`;
+    
+    window.location.href = `https://wa.me/${WHATSAPP}?text=${msg}`;
+}
+
+els.openCart.addEventListener('click', openCart);
+els.closeCart.addEventListener('click', closeCart);
+els.clearCart.addEventListener('click', clearCart);
+els.sendOrder.addEventListener('click', sendOrder);
+
+els.cartModal.addEventListener('click', (e) => {
+    if(e.target === els.cartModal) closeCart();
+});
+
+renderProducts();
+updateUI();
+</script>
+
+</body>
+</html>
